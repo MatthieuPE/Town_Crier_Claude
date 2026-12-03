@@ -1,6 +1,6 @@
 # Daily fetch (GitHub Action)
 
-`town_crier_fetch` collects new papers once a day and stores them in the `data` branch.
+`town_crier_fetch` collects new papers twice a day (the second run catches up a failed one) and stores them in the `data` branch.
 It runs from [`.github/workflows/fetch-papers.yml`](../.github/workflows/fetch-papers.yml).
 
 ## What it fetches

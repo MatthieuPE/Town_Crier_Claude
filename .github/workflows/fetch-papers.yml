@@ -8,6 +8,7 @@ name: Fetch papers
 on:
   schedule:
     - cron: "17 4 * * *"   # every day, 04:17 UTC (after arXiv's evening announcement)
+    - cron: "47 15 * * *"  # second run, 15:47 UTC: catches up a failed or dropped morning run
   workflow_dispatch:
     inputs:
       backfill_days:

@@ -73,5 +73,8 @@ def test_index_entry_and_json(tmp_path):
                                     coverage={"astro-ph.GA": "2026-06-01"}, retention_days=100)
     entry = index["databases"]["arxiv"]
     assert entry["run_days"] == ["2026-10-22", "2026-10-23"]
+    store.update_database_entry(index, "arxiv", days=["2026-10-23"], today=D(2026, 10, 24),
+                                coverage={}, retention_days=100, complete=False)
+    assert entry["run_days"] == ["2026-10-22", "2026-10-23"]           # a failed run is no run day
     store.write_json(tmp_path, store.INDEX_FILE, index)
     assert json.loads((tmp_path / "index.json").read_text())["databases"]["arxiv"]["files"] == ["2026-10-23"]
