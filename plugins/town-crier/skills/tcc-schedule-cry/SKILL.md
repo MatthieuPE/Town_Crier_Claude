@@ -46,7 +46,8 @@ A scheduled run may start without the plugin, or with an out-of-date copy of it,
 prompt fetches the current skills itself and pins the configuration. Keep every line.
 ````
 Run the Town Crier literature digest for the configuration below. Unattended run: do not
-ask questions; record assumptions and failures as notes (`tc.py note --section <id>`).
+ask questions; record assumptions and failures as notes:
+`tc.py note --run <run folder> --section <section or subsection id> --text "..."`.
 
 1. Skills: clone the current plugin, even if a Town Crier plugin is installed (installed
    copies can be out of date): `git clone --depth 1 https://github.com/MatthieuPE/Town_Crier_Claude.git`.
