@@ -1,6 +1,6 @@
 # Daily fetch (GitHub Action)
 
-`town_crier_fetch` collects new papers twice a day (the second run catches up a failed one) and stores them in the `data` branch.
+`town_crier_fetch` collects new papers every 3 days (with a same-day catch-up run) and stores them in the `data` branch. It fetches a default scope (all of astro-ph, gr-qc, hep, physics.data-an, stat.ME) plus every category named by a theme; see `settings.yaml`.
 It runs from [`.github/workflows/fetch-papers.yml`](../.github/workflows/fetch-papers.yml).
 
 ## What it fetches

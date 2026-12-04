@@ -5,7 +5,7 @@ Two kinds of additions, both as skill folders in `plugins/town-crier/skills/`.
 ## 1. Theme definitions (finding papers)
 A theme is a folder `tcc-theme-<name>/` with `theme.yaml` (databases, categories, keywords,
 authors, examples) and `SKILL.md` (targeted science and scoring). It is a sub-skill of the
-paper search: the daily fetch reads its databases, stage 1 applies its keywords, stage 2
+paper search: the paper fetch reads its databases, stage 1 applies its keywords, stage 2
 reads its `SKILL.md`.
 
 Create one with Claude: *"Define a theme for exoplanet atmospheres"* (`tcc-define-theme` skill).
@@ -67,6 +67,6 @@ push to `main`, on Python 3.10, 3.12 and 3.13. To run it locally, from the repos
 ```
 pip install pyyaml pytest
 python -m pytest            # everything
-python -m pytest -m fetch   # daily fetch only
+python -m pytest -m fetch   # paper fetch only
 python -m pytest -m run     # digest run tools only
 ```

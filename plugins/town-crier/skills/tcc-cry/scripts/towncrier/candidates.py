@@ -50,11 +50,13 @@ def collect(source, index, dbs, days):
         runs = set(entry.get("run_days") or [])
         first_run, last_run = (min(runs), max(runs)) if runs else (None, None)
         # a later complete run re-queries the past days (lookback), so only days
-        # after the last complete run can still miss papers
+        # after the last complete run can still miss papers; up to one fetch interval
+        # after it is normal (those papers come in the next digest)
+        every = int(index.get("fetch_every_days") or 1)
         missing = [d.isoformat() for d in days
                    if first_run and d.isoformat() > last_run]
-        if missing:
-            notes.append(f"{db}: no complete daily fetch since {last_run}; papers of "
+        if len(missing) > every:
+            notes.append(f"{db}: no complete fetch since {last_run}; papers of "
                          f"{', '.join(missing)} may be missing.")
     last = index.get("last_run_day")
     if last and days and last < days[-1].isoformat():

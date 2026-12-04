@@ -7,8 +7,10 @@ name: Fetch papers
 
 on:
   schedule:
-    - cron: "17 4 * * *"   # every day, 04:17 UTC (after arXiv's evening announcement)
-    - cron: "47 15 * * *"  # second run, 15:47 UTC: catches up a failed or dropped morning run
+    # every 3 days (days 1, 4, 7, ... of the month); keep fetch_every_days in
+    # pipeline/settings.yaml in step. The 14-day arXiv lookback covers the gaps.
+    - cron: "17 4 */3 * *"   # 04:17 UTC, after arXiv's evening announcement
+    - cron: "47 15 */3 * *"  # same day, 15:47 UTC: catches up a failed or dropped morning run
   workflow_dispatch:
     inputs:
       backfill_days:

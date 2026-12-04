@@ -58,7 +58,7 @@ When done, send the digest file.
 The YAML is also what `tcc-configure` reads back and edits later.
 
 ## Before the first scheduled run
-- The daily "Fetch papers" job of the repository owner has run at least once (the `data`
+- The "Fetch papers" job of the repository owner has run at least once (the `data`
   branch exists). Users do nothing for this.
 - The alphaXiv connector is connected, and its `get_paper_content` and `discover_papers`
   tools are set to "Always allow". Otherwise category 1 falls back to abstracts.
