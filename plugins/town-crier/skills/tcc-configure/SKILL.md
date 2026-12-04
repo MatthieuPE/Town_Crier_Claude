@@ -22,6 +22,7 @@ of the tcc-cry skill.
 4. **Check.** `TC resolve --config town-crier.yaml --dry-run`. Fix every `ERROR`.
 5. **Confirm** in plain language what changes (before / after), one confirmation question.
 6. **Save.** Update the scheduled task with `tcc-schedule-cry` (it replaces the YAML in the
-   prompt and the cron if cadence changed). The next run uses it.
+   prompt and the cron if cadence changed). The next run uses it. Rewrite the whole prompt
+   from the current template of `tcc-schedule-cry`, so older prompts get its safeguards.
 
 Never ask the user to edit or commit a file.
