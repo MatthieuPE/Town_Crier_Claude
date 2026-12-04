@@ -39,12 +39,17 @@ def test_pools_follow_themes(resolved, data_dir):
 @pytest.mark.candidates
 @pytest.mark.unit
 def test_missing_run_days_are_noted(resolved, data_dir):
-    """Days without a daily fetch are reported."""
+    """Days after the last complete fetch are reported; earlier gaps were caught up."""
     source = data.DataSource(local_dir=data_dir)
     index = source.index()
-    index["databases"]["arxiv"]["run_days"].remove("2026-10-15")
+    runs = index["databases"]["arxiv"]["run_days"]
+    runs.remove("2026-10-15")                       # caught up by the next run: no note
     _, notes = candidates.collect(source, index, ["arxiv"], candidates.period_days(resolved))
-    assert any("2026-10-15" in n for n in notes)
+    assert not any("2026-10-15" in n for n in notes)
+    for day in ("2026-10-17", "2026-10-18", "2026-10-19"):
+        runs.remove(day)                            # nothing complete since 10-16
+    _, notes = candidates.collect(source, index, ["arxiv"], candidates.period_days(resolved))
+    assert "arxiv: no complete daily fetch since 2026-10-16; papers of 2026-10-17, 2026-10-18 may be missing." in notes
     late = candidates.coverage_notes(index | {"databases": {"arxiv": {"coverage": {"astro-ph.GA": "2026-10-14"}}}},
                                      resolved, dt.date(2026, 10, 12))
     assert any("covered only since 2026-10-14" in n for n in late)

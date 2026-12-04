@@ -152,7 +152,7 @@ def update_database(db, scopes, data_dir, index, today, settings, *, backfill_da
     records = store.prune(records, today, settings["retention_days"])
     days = store.write_records(data_dir, db, records, today)
     store.update_database_entry(index, db, days=days, today=today, coverage=coverage,
-                                retention_days=settings["retention_days"])
+                                retention_days=settings["retention_days"], complete=not errors)
     LOG.info("%s: %d new papers, %d stored", db, added, len(records))
     return added, errors
 

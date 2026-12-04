@@ -10,7 +10,7 @@ import urllib.request
 LOG = logging.getLogger(__name__)
 
 USER_AGENT = "TownCrier/0.1 (+https://github.com/MatthieuPE/Town_Crier_Claude)"
-RETRY_CODES = {429, 500, 502, 503, 504}
+RETRY_CODES = {403, 429, 500, 502, 503, 504}  # arXiv answers 403 or 429 when it throttles cloud runners
 
 
 class FetchError(RuntimeError):
@@ -55,8 +55,8 @@ def redact(url):
     return re.sub(r"(api_key=)[^&]+", r"\1***", url)
 
 
-def get(url, *, headers=None, retries=3, backoff=5.0, timeout=60.0, sleep=time.sleep):
-    """GET a URL, retrying on network errors and on 429/5xx answers.
+def get(url, *, headers=None, retries=4, backoff=20.0, timeout=90.0, sleep=time.sleep):
+    """GET a URL, retrying on network errors and on 403/429/5xx answers.
 
     Parameters
     ----------

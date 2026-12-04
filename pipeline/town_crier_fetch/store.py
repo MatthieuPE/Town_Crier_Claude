@@ -152,7 +152,7 @@ def write_records(data_dir, db, records, today):
     return sorted(by_day)
 
 
-def update_database_entry(index, db, *, days, today, coverage, retention_days):
+def update_database_entry(index, db, *, days, today, coverage, retention_days, complete=True):
     """Record files, run days and scope coverage of one database.
 
     Parameters
@@ -169,10 +169,13 @@ def update_database_entry(index, db, *, days, today, coverage, retention_days):
         Scope -> first day covered (ISO date).
     retention_days : int
         Days of run history to keep.
+    complete : bool
+        Every query of this database succeeded. Only complete runs count as
+        run days, so a failed query shows as a missing day.
     """
     entry = index["databases"].setdefault(db, {"files": [], "run_days": [], "coverage": {}})
     cutoff = (today - dt.timedelta(days=retention_days)).isoformat()
-    runs = set(entry.get("run_days") or []) | {today.isoformat()}
+    runs = set(entry.get("run_days") or []) | ({today.isoformat()} if complete else set())
     entry["files"] = days
     entry["run_days"] = sorted(d for d in runs if d >= cutoff)
     entry["coverage"] = dict(sorted(coverage.items()))
