@@ -98,3 +98,14 @@ def test_no_close_fit_and_empty_section(parts):
     assert "*No paper fit this theme closely enough for a summary this week.*\n\n**Other papers" in text
     assert "## 2. Science at large\n\n*No new paper matched this section this week.*" in text
     assert "### 2.1" not in text
+
+
+@pytest.mark.run
+@pytest.mark.assemble
+@pytest.mark.unit
+def test_counted_papers_shown_elsewhere(parts):
+    """A subsection whose papers all appear elsewhere says so instead of 'no new paper'."""
+    resolved, selection, summaries = parts
+    selection["subsections"]["1.2"]["count"] = 1
+    text = assemble.render(resolved, selection, summaries, [], {})
+    assert "*1 paper released on this theme this week.*\n\n*This period's papers on this theme appear in another subsection.*" in text

@@ -133,3 +133,19 @@ def test_category_3_lists_one_per_field():
     s = sel["subsections"]["1.1"]
     assert [j["paper_id"] for j in s["summaries"]] == ["a"]
     assert [j["paper_id"] for j in s["list"]] == ["c", "e"]
+
+
+@pytest.mark.run
+@pytest.mark.selection
+@pytest.mark.unit
+def test_list_goes_where_the_paper_fits_best():
+    """A paper on theme in two subsections is listed where it scored highest."""
+    resolved = {"period": {}, "sections": [{"id": "1", "subsections": [
+        sub("1.1", 1, 3, min_score=3, list_max=5), sub("1.2", 1, 3, min_score=3, list_max=5)]}]}
+    J = selection.Judgment
+    judged = {"1.1": [J("p", True, 1), J("q", True, 2)], "1.2": [J("p", True, 2), J("q", True, 2)]}
+    records = {x: {"paper_id": x} for x in "pq"}
+    sel = selection.finalize(resolved, {k: [j.paper_id for j in v] for k, v in judged.items()}, judged, records)
+    s = sel["subsections"]
+    assert [j["paper_id"] for j in s["1.1"]["list"]] == ["q"]        # tie: first subsection
+    assert [j["paper_id"] for j in s["1.2"]["list"]] == ["p"]        # better fit in 1.2

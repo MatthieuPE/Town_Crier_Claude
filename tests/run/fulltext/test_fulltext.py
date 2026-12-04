@@ -43,3 +43,42 @@ def test_cut_file_reads_tool_results(tool_result_file, tmp_path):
                           abstract="Database abstract.")
     assert out.startswith("[[abstract: from the database]]")
     assert stats["kept"] == ["abstract", "results"]
+
+
+APS_PAPER = """Title of an APS paper
+Abstract text with a number 0.83.
+I. INTRODUCTION
+Long introduction.
+II. OBSERVATIONAL DATA AND
+METHODOLOGY
+1. Weak-lensing Shear Catalog
+The catalog has 25 million galaxies.
+2. Photometric Redshift Methodology
+Redshifts are calibrated.
+III, we briefly summarize the data.
+VI. RESULTS
+1. Constraints on w0
+We find w0 = -0.832.
+VII. DISCUSSION
+Some discussion.
+VIII. CONCLUSION
+The data prefer evolving dark energy.
+ACKNOWLEDGMENTS
+We thank the referee.
+X. Li, R. Dalal, M. M. Rau, J. Shi, Phys. Rev. D 1, 2 (2025)
+"""
+
+
+@pytest.mark.run
+@pytest.mark.fulltext
+@pytest.mark.unit
+def test_roman_numbered_sections():
+    """APS-style Roman sections are found; Arabic numbers below them are subsections."""
+    names = [(n, h) for _, n, h in fulltext.find_headings(APS_PAPER.splitlines())]
+    assert ("results", "VI. RESULTS") in names
+    assert ("results", "1. Constraints on w0") in names          # inherits RESULTS
+    assert ("conclusions", "VIII. CONCLUSION") in names
+    assert not any(h.startswith("X. Li") for _, h in names)       # reference line
+    out, stats = fulltext.cut(APS_PAPER, ["methods", "results", "conclusions"])
+    assert "w0 = -0.832" in out and "25 million galaxies" in out and "evolving dark energy" in out
+    assert "Long introduction" not in out and "referee" not in out
