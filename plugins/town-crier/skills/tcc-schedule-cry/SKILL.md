@@ -42,18 +42,28 @@ That prompt is where the user's configuration is stored. `TC` is
    Afterwards, check the digest's notes: full text used or abstracts only, any approval stall.
 
 ## Task prompt template
+A scheduled run may start without the plugin, or with an out-of-date copy of it, so the
+prompt fetches the current skills itself and pins the configuration. Keep every line.
 ````
-Run the Town Crier literature digest.
-Load the `town-crier:tcc-cry` skill and follow it.
-Configuration (this is the user's stored Town Crier configuration; write it to
-`town-crier.yaml` and use it):
+Run the Town Crier literature digest for the configuration below. Unattended run: do not
+ask questions; record assumptions and failures as notes (`tc.py note --section <id>`).
+
+1. Skills: clone the current plugin, even if a Town Crier plugin is installed (installed
+   copies can be out of date): `git clone --depth 1 https://github.com/MatthieuPE/Town_Crier_Claude.git`.
+   Read `plugins/town-crier/skills/tcc-cry/SKILL.md` in the clone and follow it; the skills
+   it names are in `plugins/town-crier/skills/<name>/SKILL.md` and the script is
+   `plugins/town-crier/skills/tcc-cry/scripts/tc.py`. Install PyYAML if needed.
+2. Configuration: write the YAML below to `town-crier.yaml` and use only that file. Never use
+   `configs/*.yaml` from the repository or the plugin's default configuration: those belong
+   to other users. After `tc.py resolve`, check that the sections it prints match the YAML;
+   stop with a message if they do not.
 ```yaml
 <the configuration YAML>
 ```
-Period anchor: calendar (use `--anchor calendar`).
-Time zone: <IANA time zone> (use `--run-date "$(TZ=<IANA time zone> date +%F)"`).
-This is an unattended run: do not ask questions; record assumptions and failures as notes.
-When done, send the digest file.
+3. Period: `--anchor calendar --run-date "$(TZ=<IANA time zone> date +%F)"`.
+4. Category 1 full texts come from the alphaXiv connector; if it is unavailable, use
+   abstracts and note it on the subsection.
+5. When done, send the digest file and reply in two or three lines.
 ````
 The YAML is also what `tcc-configure` reads back and edits later.
 

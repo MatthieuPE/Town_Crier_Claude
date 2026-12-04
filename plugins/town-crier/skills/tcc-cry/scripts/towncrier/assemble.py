@@ -143,7 +143,7 @@ def render(resolved, selection, summaries, notes, news):
             if sub_notes:
                 out += sub_notes + [""]
             if not sel["summaries"] and not sel["list"]:
-                out += [f"*{labels['empty']}*", ""]
+                out += [f"*{labels['elsewhere'] if sel.get('count') else labels['empty']}*", ""]
                 continue
             if not sel["summaries"]:
                 out += [f"*{labels['no_close_fit'].format(period=phrase)}*", ""]

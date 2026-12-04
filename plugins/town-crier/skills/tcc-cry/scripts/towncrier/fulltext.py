@@ -2,8 +2,9 @@
 
 Works on text extracted from PDFs (alphaXiv ``get_paper_content``) or
 Markdown-like text. Headings are recognised when numbered (``2. DATA``,
-``3 Results``, ``## 4 Discussion``) or when they are a known unnumbered
-heading (``ABSTRACT``, ``References``...).
+``3 Results``, ``## 4 Discussion``), numbered in Roman capitals as in APS
+journals (``VI. RESULTS``; Arabic numbers are then subsections), or when they
+are a known unnumbered heading (``ABSTRACT``, ``References``...).
 """
 
 import json
@@ -11,6 +12,7 @@ import re
 from pathlib import Path
 
 NUMBERED = re.compile(r"^\s*#*\s*(?P<num>\d{1,2}(?:\.\d{1,2})*)\.?\s+(?P<title>[A-Z][^\n]{1,70})$")
+ROMAN = re.compile(r"^\s*#*\s*(?P<num>[IVX]{1,5})\.\s+(?P<title>[A-Z][A-Z0-9 ,:;&()'\-–—]{2,70})$")
 UNNUMBERED = re.compile(r"^\s*#*\s*(?P<title>[A-Za-z][A-Za-z &\-]{2,40})\s*:?\s*$")
 KNOWN_UNNUMBERED = {
     "abstract": "abstract",
@@ -98,12 +100,22 @@ def find_headings(lines):
     """
     titles = [m.group("title").strip() for m in (NUMBERED.match(ln.strip()) for ln in lines) if m]
     repeated = {t for t in titles if titles.count(t) > 1}  # page running heads
+    roman = [m for m in (ROMAN.match(ln.strip()) for ln in lines) if m and _is_title_like(m.group("title"))]
+    use_roman = len(roman) >= 2   # APS style: Roman sections, Arabic subsections
     found, current, seen_results = [], None, False
     for i, line in enumerate(lines):
         text = line.strip()
+        m = ROMAN.match(text) if use_roman else None
+        if m and _is_title_like(m.group("title")):
+            name = classify(m.group("title"))
+            if name in ("results", "discussion", "conclusions"):
+                seen_results = True
+            current = name or ("other" if seen_results else "methods")
+            found.append((i, current, text))
+            continue
         m = NUMBERED.match(text)
         if m and m.group("title").strip() not in repeated and _is_title_like(m.group("title")):
-            if "." in m.group("num"):
+            if "." in m.group("num") or use_roman:
                 if current:
                     found.append((i, current, text))  # subsection: parent's name
                 continue

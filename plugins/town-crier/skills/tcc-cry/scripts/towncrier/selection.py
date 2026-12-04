@@ -191,13 +191,22 @@ def finalize(resolved, pools, judgments, records, uncounted=()):
             "summaries": [asdict(j) for j in picks],
             "list": [],
         }
+    # a paper on theme in several listing subsections is listed where it scored
+    # highest (the first such subsection in reading order on ties)
+    home = {}
+    for sub in subs:
+        if sub.get("list_others"):
+            for j in order[sub["id"]]:
+                if j.paper_id not in home or j.score > home[j.paper_id][1]:
+                    home[j.paper_id] = (sub["id"], j.score)
     listed = set()
     for sub in subs:
         if not sub.get("list_others"):
             continue
         listable = vocab.LIST_KINDS[sub["category"]]
         rest = [j for j in order[sub["id"]] if j.paper_id not in summarized
-                and j.paper_id not in listed and j.kind in listable]
+                and j.paper_id not in listed and j.kind in listable
+                and home[j.paper_id][0] == sub["id"]]
         if sub["category"] == 3:
             rest = _field_filter(sub, rest, {vocab.match_field(j["field"]) for j in out[sub["id"]]["summaries"]})
         if sub.get("list_max"):

@@ -8,7 +8,7 @@
     {
       "name": "town-crier",
       "source": "./plugins/town-crier",
-      "version": "0.5.0",
+      "version": "0.5.2",
       "description": "Hear ye! A configurable digest of new papers in your research, your field and science at large, over a week, a month or any period."
     }
   ]

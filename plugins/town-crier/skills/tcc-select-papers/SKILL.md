@@ -57,7 +57,8 @@ removes duplicates across subsections and counts papers per theme.
 whether to read their full text. Reading order decides: a paper summarized once is skipped
 later. Papers below `min_score` are never summarized, so a subsection can have none.
 Lists (`list_others`) then hold the best remaining on-theme papers, at most `list_max`
-(default 5), closest first.
+(default 5), closest first. A paper on theme in several subsections is listed
+where it scored highest.
 
 ## Rules
 - Judge from the title and abstract shown, not from memory of the paper or its authors.

@@ -24,7 +24,9 @@ Use the first one available:
 3. Interactive run with nothing given: look for the user's Town Crier scheduled task and
    use the YAML in its prompt. The user never has to name it.
 4. Nothing stored: run the `tcc-init` skill (questions, no file to edit), then continue.
-The default configuration has placeholders and is never run as is.
+The default configuration has placeholders and is never run as is. The repository's
+`configs/*.yaml` files are other users' configurations and examples: use one only when the
+request names it.
 
 ## Steps
 1. **Resolve.** `TC resolve --config <source>`. Add `--anchor calendar` and
@@ -35,8 +37,10 @@ The default configuration has placeholders and is never run as is.
 2. **Load.** `TC load --run RUN`. It reads the period's papers and builds one pool of
    candidates per subsection (stage 1: databases and keywords of each theme).
    - Exit 3 (data unavailable): follow the fallback of the `tcc-fetch-papers` skill.
-3. **Select.** For each subsection, in order: load its theme skill (`town-crier:tcc-theme-<theme>`),
-   then follow the `tcc-select-papers` skill. Then run `TC finalize --run RUN`.
+3. **Select.** For each subsection, in order: if its theme is a plugin theme, load its theme
+   skill (`tcc-theme-<theme>`); a theme written in the configuration's `themes` block has no
+   skill, and its sheet prints its description and guidance. Never load another theme's skill
+   instead. Then follow the `tcc-select-papers` skill. Then run `TC finalize --run RUN`.
 4. **Extract.** For each paper `finalize` lists: follow the subsection's extract skill.
 5. **Summarize.** For each subsection with papers to summarize: follow the subsection's
    summarize skill, with the writing guidance `finalize` prints. Write
