@@ -49,7 +49,10 @@ def test_missing_run_days_are_noted(resolved, data_dir):
     for day in ("2026-10-17", "2026-10-18", "2026-10-19"):
         runs.remove(day)                            # nothing complete since 10-16
     _, notes = candidates.collect(source, index, ["arxiv"], candidates.period_days(resolved))
-    assert "arxiv: no complete daily fetch since 2026-10-16; papers of 2026-10-17, 2026-10-18 may be missing." in notes
+    assert "arxiv: no complete fetch since 2026-10-16; papers of 2026-10-17, 2026-10-18 may be missing." in notes
+    index["fetch_every_days"] = 3                   # two days after a 3-day fetch: normal
+    _, notes = candidates.collect(source, index, ["arxiv"], candidates.period_days(resolved))
+    assert not any("no complete" in n for n in notes)
     late = candidates.coverage_notes(index | {"databases": {"arxiv": {"coverage": {"astro-ph.GA": "2026-10-14"}}}},
                                      resolved, dt.date(2026, 10, 12))
     assert any("covered only since 2026-10-14" in n for n in late)

@@ -8,7 +8,7 @@ description: Use when the user wants to create or tune a Town Crier theme - the 
 A theme is written in the `themes` block of the user's configuration (the YAML stored in the
 Town Crier scheduled task, see `tcc-init`), under its name. No skill file is needed. Its fields:
 - `title`, `description`;
-- `databases`, `keywords`, `authors`, `examples`: only categories already covered by the daily
+- `databases`, `keywords`, `authors`, `examples`: only categories already covered by the
   fetch have data (check `coverage` in `index.json`); stage 1 applies its keywords and authors to every new paper;
 - `guidance`: the targeted science, what is on and off theme, how to score. Claude reads it
   at the top of each review sheet in stage 2.
@@ -45,12 +45,12 @@ Themes meant for everyone can still be shipped in the plugin as `tcc-theme-<name
    Show the user the count and the sample titles. Too many off-theme papers: add keywords
    to `exclude` or narrow `any`. Too few: widen `any`. Repeat up to three times.
    A `NOTE ... not fetched yet` means a category is new: the test can only run after the
-   next daily fetch. Then use alphaXiv `discover_papers` on the last week as a rough check.
+   next paper fetch. Then use alphaXiv `discover_papers` on the last week as a rough check.
 6. **Write `guidance`**: targeted science, what is on and off theme, and a scoring scale for
    relevance and for impact.
 7. **Save.** Update the stored configuration with `tcc-schedule-cry`. The user commits nothing.
    A category that is not fetched yet cannot be used: say so, and suggest the nearest covered
-   category (the repository owner can add a category to the daily fetch).
+   category (the repository owner can add a category to the paper fetch).
 
 ## Rules
 - Theme names: lowercase words joined by hyphens. In a plugin folder, `name` must equal the

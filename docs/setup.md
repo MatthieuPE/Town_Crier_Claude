@@ -11,7 +11,7 @@ Three entries start with a dot and are hidden by Finder and Windows Explorer: `.
 are on GitHub: without `.github/` there is no Actions workflow, and without
 `.claude-plugin/` the plugin cannot be installed.
 
-## 2. Enable the daily fetch
+## 2. Enable the paper fetch
 1. Open **Settings → Secrets and variables → Actions** in the repository.
 2. Add the secret `OPENALEX_API_KEY`: a free key from https://openalex.org/settings/api.
    Without it, the "Science at large" section falls back to web search and gets no list
@@ -20,8 +20,8 @@ are on GitHub: without `.github/` there is no Actions workflow, and without
 4. Open **Actions → Fetch papers → Run workflow**. Set `backfill_days` to the length of your
    longest period (e.g. `35` for monthly digests). This creates the `data` branch.
 5. Check the run log. A red run lists the failed queries; the data that did work is still
-   published. After that, the workflow runs every day at 04:17 and 15:47 UTC; the second run
-   catches up a failed or skipped first one. GitHub often starts scheduled runs hours late.
+   published. After that, the workflow runs every 3 days (days 1, 4, 7, ... of the month) at
+   04:17 UTC, with a catch-up run at 15:47 UTC. GitHub often starts scheduled runs hours late.
 
 GitHub disables scheduled workflows of public repositories after 60 days without
 repository activity. If that happens, re-enable the workflow in the Actions tab.
@@ -55,5 +55,5 @@ alphaXiv → Tool permissions). Without it, category 1 is summarized from abstra
   task, and the next run uses it.
 - **Skills or themes:** push the change, bump `version` in
   `plugins/town-crier/.claude-plugin/plugin.json`, and refresh the plugin in Claude.
-- **New theme categories** are fetched from the next daily run. To backfill them at once,
+- **New theme categories** are fetched from the next fetch run. To backfill them at once,
   run the workflow by hand with `backfill_days`.

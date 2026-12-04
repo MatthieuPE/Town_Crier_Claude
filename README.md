@@ -29,11 +29,12 @@ the data. Rules: [`accuracy.md`](plugins/town-crier/skills/tcc-cry/reference/acc
 
 ## How it works
 ```
-GitHub Action, daily                         Claude, each digest
+GitHub Action, 3-daily                       Claude, each digest
 arXiv · bioRxiv/medRxiv · OpenAlex  ──►  data branch  ──►  1 load ─► 2 select ─► 3 extract ─► summarize ─► 4 assemble ─► check
 ```
-1. **Look for papers.** A daily GitHub Action stores every new paper once, under the day it
-   appeared, for the databases your themes declare. Each subsection keeps the period's papers
+1. **Look for papers.** A GitHub Action, every 3 days, stores every new paper once, under the day it
+   appeared: a default scope (all of astro-ph, gr-qc, hep, physics.data-an, stat.ME) plus the
+   databases your themes declare. Each subsection keeps the period's papers
    that pass its theme's filters (categories, keywords, authors).
 2. **Select.** Claude judges each candidate against the theme (fit, or impact of the result),
    then a script picks the papers, removes duplicates and counts papers per theme.
@@ -62,15 +63,15 @@ Details: [`pipeline.md`](plugins/town-crier/skills/tcc-cry/reference/pipeline.md
 | `tcc-extract-paper-cosmology`, `tcc-summarize-category-2-cosmology` | Example theme skills |
 
 ## Get started
-See the [setup guide](docs/setup.md): enable the daily fetch, install the plugin, connect
+See the [setup guide](docs/setup.md): enable the paper fetch, install the plugin, connect
 alphaXiv, configure, schedule. To add themes or theme skills, see [extending](docs/extending.md).
 
 ## Repository
 ```
 .claude-plugin/marketplace.json      marketplace catalog
-.github/workflows/fetch-papers.yml   daily fetch
+.github/workflows/fetch-papers.yml   paper fetch
 .github/workflows/tests.yml          test suite on every pull request
-pipeline/                            daily fetch code and settings
+pipeline/                            paper fetch code and settings
 configs/                             one configuration per user
 plugins/town-crier/                  the plugin: skills, themes, run scripts (cry/scripts)
 templates/                           templates of theme skills

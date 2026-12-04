@@ -21,6 +21,8 @@ DEFAULT_SETTINGS = {
     "openalex": {"per_page": 100, "delay_seconds": 1.0, "max_pages": 50},
     "themes_glob": "plugins/town-crier/skills/tcc-theme-*/theme.yaml",
     "configs_glob": "configs/*.yaml",
+    "fetch_every_days": 1,
+    "default_scope": {},
 }
 
 
@@ -201,9 +203,10 @@ def main(argv=None, *, getter=None, sleep=None):
         themes.find_theme_files(args.repo_root, settings["configs_glob"]))
     theme_defs.update(config_defs)                     # themes written in configurations
     errors.extend(config_errors)
-    if not theme_defs:
+    if not theme_defs and not settings["default_scope"]:
         errors.append("no valid theme definition found")
-    plan = themes.build_plan(theme_defs)
+    # the default scope is fetched like one more theme, but is not stored as a theme
+    plan = themes.build_plan({**theme_defs, "__default_scope__": {"databases": settings["default_scope"]}})
     only = set(args.only.split(",")) if args.only else None
     index = store.load_index(data_dir)
     added = {}
@@ -219,6 +222,7 @@ def main(argv=None, *, getter=None, sleep=None):
     index["plan"] = plan
     index["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     index["last_run_day"] = today.isoformat()
+    index["fetch_every_days"] = settings["fetch_every_days"]
     store.write_json(data_dir, store.INDEX_FILE, index)
     store.write_json(data_dir, store.LAST_RUN_FILE,
                      {"date": today.isoformat(), "added": added, "errors": errors})

@@ -1,13 +1,20 @@
-# Settings of the daily fetch (GitHub Action).
-# Which databases and categories to fetch comes from the theme definitions:
-# plugins/town-crier/skills/tcc-theme-*/theme.yaml
+# Settings of the paper fetch (GitHub Action).
+# What to fetch: the default scope below, plus every database and category named by a
+# theme (plugins/town-crier/skills/tcc-theme-*/theme.yaml and configs/*.yaml).
+
+fetch_every_days: 3       # must match the cron of .github/workflows/fetch-papers.yml;
+                          # digests only flag gaps longer than this
+
+default_scope:            # fetched for everyone, whatever the themes
+  arxiv: [astro-ph.CO, astro-ph.EP, astro-ph.GA, astro-ph.HE, astro-ph.IM, astro-ph.SR,
+          gr-qc, hep-ex, hep-ph, hep-th, physics.data-an, stat.ME]
 
 retention_days: 45        # days of papers kept in the data branch
 
 lookback_days:             # each run re-queries this window; papers are stored once
   arxiv: 14                # covers papers announced late (moderation holds)
-  biorxiv: 3
-  medrxiv: 3
+  biorxiv: 7               # longer than the fetch interval
+  medrxiv: 7
   openalex: 21             # journals are indexed with some delay
 
 arxiv:

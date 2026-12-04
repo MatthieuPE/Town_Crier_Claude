@@ -61,3 +61,34 @@ def test_missing_openalex_key_is_reported(plugin_repo, tmp_path, monkeypatch, ma
     assert any("OPENALEX_API_KEY" in e for e in last["errors"])
     index = json.loads((tmp_path / "index.json").read_text())
     assert index["databases"]["openalex"]["coverage"] == {}  # retried as new scope next time
+
+
+@pytest.mark.fetch
+@pytest.mark.integration
+def test_default_scope_is_fetched(plugin_repo, tmp_path, monkeypatch, make_feed, make_entry, openalex_page):
+    """Categories of the default scope are fetched for everyone, without becoming a theme."""
+    data = tmp_path / "data"
+    settings = tmp_path / "settings.yaml"
+    settings.write_text("fetch_every_days: 3\ndefault_scope:\n  arxiv: [gr-qc, astro-ph.GA]\n")
+    monkeypatch.setenv("OPENALEX_API_KEY", "k")
+    getter = fake_getter(make_feed, make_entry, openalex_page, {"gr-qc": [("2610.00009", "2026-10-21")]})
+    args = ["--repo-root", str(plugin_repo), "--data-dir", str(data), "--settings", str(settings),
+            "--today", "2026-10-22"]
+    assert cli.main(args, getter=getter, sleep=lambda s: None) == 0
+    index = json.loads((data / "index.json").read_text())
+    assert index["plan"]["arxiv"] == ["astro-ph.CO", "astro-ph.GA", "gr-qc"]
+    assert sorted(index["themes"]) == ["cosmo", "science", "streams"]
+    assert index["fetch_every_days"] == 3
+    assert "arXiv:2610.00009" in (data / "arxiv" / "2026-10-21.jsonl").read_text()
+
+
+@pytest.mark.fetch
+@pytest.mark.unit
+def test_schedule_matches_settings(repo_root):
+    """The workflow's day step equals fetch_every_days, so digests flag only real gaps."""
+    import re
+    import yaml
+    settings = yaml.safe_load((repo_root / "pipeline" / "settings.yaml").read_text())
+    crons = re.findall(r'cron: "([^"]+)"', (repo_root / ".github" / "workflows" / "fetch-papers.yml").read_text())
+    steps = {int(c.split()[2].split("/")[1]) if "/" in c.split()[2] else 1 for c in crons}
+    assert steps == {settings["fetch_every_days"]}

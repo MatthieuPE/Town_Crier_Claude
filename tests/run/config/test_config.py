@@ -123,3 +123,14 @@ def test_category_inherited_in_section(tmp_path, plugin_themes, run_date):
     resolved = config.resolve(config.load(path), plugin_themes, run_date)
     assert [s["category"] for s in config.iter_subsections(resolved)] == [1, 1, 2]
     assert config.validate(config.load(path), resolved, plugin_themes)[0] == []
+
+
+@pytest.mark.run
+@pytest.mark.config
+@pytest.mark.unit
+def test_marketplace_version_matches_plugin(repo_root):
+    """The marketplace entry carries the plugin's version, so Claude sees updates."""
+    import json
+    plugin = json.loads((repo_root / "plugins" / "town-crier" / ".claude-plugin" / "plugin.json").read_text())
+    market = json.loads((repo_root / ".claude-plugin" / "marketplace.json").read_text())
+    assert market["plugins"][0]["version"] == plugin["version"]
